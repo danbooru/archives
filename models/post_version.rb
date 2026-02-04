@@ -45,6 +45,7 @@ class PostVersion < ActiveRecord::Base
     rating_changed = previous.nil? || json["rating"] != previous.try(:rating)
     parent_changed = previous.nil? || json["parent_id"] != previous.try(:parent_id)
     source_changed = previous.nil? || json["source"] != previous.try(:source)
+    published_at_changed = previous.nil? || json["published_at"] != previous.try(:published_at)
     attribs = {
       post_id: json["post_id"],
       tags: tags.join(" "),
@@ -57,7 +58,9 @@ class PostVersion < ActiveRecord::Base
       parent_id: json["parent_id"],
       parent_changed: parent_changed,
       source: json["source"],
-      source_changed: source_changed
+      source_changed: source_changed,
+      published_at: json["published_at"],
+      published_at_changed: published_at_changed
     }
 
     ActiveRecord::Base.record_timestamps = false

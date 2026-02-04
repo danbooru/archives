@@ -51,6 +51,8 @@ ActiveRecord::Schema.define(version: 20170119015012) do
     t.boolean  "parent_changed",            default: false, null: false
     t.text     "source"
     t.boolean  "source_changed",            default: false, null: false
+    t.datetime "published_at"
+    t.boolean  "published_at_changed",      default: false, null: false
     t.integer  "version",                   default: 1,     null: false
     t.index ["booru_id", "post_id"], name: "index_post_versions_on_booru_id_and_post_id", using: :btree
     t.index ["booru_id", "updated_at"], name: "index_post_versions_on_booru_id_and_updated_at", using: :btree
