@@ -13,11 +13,13 @@ class PoolVersion < ActiveRecord::Base
     pool: 5
   )
 
-  def self.find_previous(pool_id, updated_at)
-    PoolVersion.where(pool_id: pool_id).where("updated_at < ?", updated_at).order("id desc").first
+  def self.find_previous(pool_id, version = nil)
+    scope = where(pool_id: pool_id)
+    scope = scope.where("version < ?", version) if version
+    scope.order(version: :desc).first
   end
 
-  def self.calculate_version(pool_id, updated_at)
+  def self.calculate_version(pool_id)
     1 + where("pool_id = ?", pool_id).maximum(:version).to_i
   end
 
@@ -25,13 +27,13 @@ class PoolVersion < ActiveRecord::Base
     created_at = json["created_at"] ? Time.parse(json["created_at"]) : nil
     updated_at = json["updated_at"] ? Time.parse(json["updated_at"]) : created_at
     post_ids = json["post_ids"]
-    previous = find_previous(json["pool_id"], updated_at)
+    previous = find_previous(json["pool_id"])
     subject = PoolVersion.new
-    subject.version = calculate_version(json["pool_id"], updated_at)
+    subject.version = calculate_version(json["pool_id"])
 
     if previous && previous.updater_id == json["updater_id"] && updated_at - previous.updated_at < 1.hour
       subject = previous
-      previous = find_previous(previous.pool_id, previous.updated_at)
+      previous = find_previous(previous.pool_id, previous.version)
     end
 
     if previous
